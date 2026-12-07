@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lantern Tab · 灯笼账</title>
+  <meta name="description" content="Lantern Tab (灯笼账) is a night-market tip calculator. Split a bill, light the lantern with the tip, and see what each person pays.">
+  <meta name="theme-color" content="#10141a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%2310141a' width='32' height='32'/%3E%3Cellipse cx='16' cy='16' rx='8' ry='10' fill='%23f0a202'/%3E%3Cpath d='M13 27h6l-3 3z' fill='%23d94a2b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <div class="lantern-block">
+    <div class="string" aria-hidden="true"></div>
+    <div class="lantern" id="lantern" aria-hidden="true">
+      <div class="lantern-cap"></div>
+      <div class="lantern-body"><span lang="zh-Hans">账</span></div>
+      <div class="lantern-base"></div>
+      <div class="tassel"></div>
+    </div>
+  </div>
+
+  <main class="receipt">
+    <header class="mast">
+      <div>
+        <p class="eyebrow">Lantern Tab</p>
+        <p class="name" lang="zh-Hans">灯笼账</p>
+      </div>
+      <div class="seal" id="seal" lang="zh-Hans" aria-hidden="true">分</div>
+    </header>
+
+    <h1>Split the bill.<br>Leave a warmer light.</h1>
+    <p class="lede" lang="zh-Hans">分好账，把灯笼点亮一点。</p>
+
+    <noscript>
+      <p class="noscript">JavaScript is off, so the lantern can’t do the math. <span lang="zh-Hans">未启用 JavaScript，暂时不能计算。</span></p>
+    </noscript>
+
+    <form id="tab-form" novalidate>
+      <div class="field">
+        <div class="label-row">
+          <label for="bill">Bill <span class="label-zh" lang="zh-Hans">账单</span></label>
+        </div>
+        <div class="input-shell">
+          <span class="prefix" aria-hidden="true">$</span>
+          <input id="bill" name="bill" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="0.00" aria-describedby="bill-error">
+        </div>
+        <p class="error" id="bill-error" data-field="bill" role="alert" hidden></p>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="tip">Tip <span class="label-zh" lang="zh-Hans">小费</span></label>
+        </div>
+        <div class="presets" role="group" aria-label="Tip presets 常用小费">
+          <button type="button" class="tip-btn" data-tip="10" aria-pressed="false" aria-label="10 percent, polite 客气">
+            <span class="tip-pct">10%</span>
+            <span class="tip-word" lang="zh-Hans">客气</span>
+          </button>
+          <button type="button" class="tip-btn" data-tip="15" aria-pressed="false" aria-label="15 percent, fair 刚好">
+            <span class="tip-pct">15%</span>
+            <span class="tip-word" lang="zh-Hans">刚好</span>
+          </button>
+          <button type="button" class="tip-btn" data-tip="18" aria-pressed="false" aria-label="18 percent, kind 慷慨">
+            <span class="tip-pct">18%</span>
+            <span class="tip-word" lang="zh-Hans">慷慨</span>
+          </button>
+          <button type="button" class="tip-btn" data-tip="20" aria-pressed="false" aria-label="20 percent, bright 豪气">
+            <span class="tip-pct">20%</span>
+            <span class="tip-word" lang="zh-Hans">豪气</span>
+          </button>
+        </div>
+        <div class="input-shell">
+          <input id="tip" name="tip" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Custom 自定义" aria-describedby="tip-error">
+          <span class="suffix" aria-hidden="true">%</span>
+        </div>
+        <p class="error" id="tip-error" data-field="tip" role="alert" hidden></p>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="people">People <span class="label-zh" lang="zh-Hans">人数</span></label>
+        </div>
+        <div class="stepper">
+          <button type="button" id="people-dec" aria-label="Fewer people 少一人">−</button>
+          <input id="people" name="people" inputmode="numeric" autocomplete="off" value="1" aria-describedby="people-error">
+          <button type="button" id="people-inc" aria-label="More people 多一人">+</button>
+        </div>
+        <p class="error" id="people-error" data-field="people" role="alert" hidden></p>
+      </div>
+    </form>
+
+    <section class="totals" aria-live="polite">
+      <h2 class="sr-only">Results 结果</h2>
+      <p class="each-kicker"><span>Each</span><span lang="zh-Hans">人均</span></p>
+      <p class="each-amount is-empty" id="each-amount">—</p>
+      <p class="meta" id="split-meta">—</p>
+      <div class="rows">
+        <div class="row">
+          <span>Tip <span class="label-zh" lang="zh-Hans">小费</span></span>
+          <b class="is-empty" id="tip-amount">—</b>
+        </div>
+        <div class="row">
+          <span>Total <span class="label-zh" lang="zh-Hans">合计</span></span>
+          <b class="is-empty" id="total-amount">—</b>
+        </div>
+      </div>
+      <p class="formula" id="formula" hidden></p>
+      <p class="round-note" id="round-note" hidden>Rounded to the nearest cent. <span lang="zh-Hans">已四舍五入到分。</span></p>
+      <p class="mood" id="mood">The lantern is waiting. <span lang="zh-Hans">灯笼在等一张账单。</span></p>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <p>The math stays on this page. <span lang="zh-Hans">计算只留在这一页。</span></p>
+  </footer>
+
+  <script src="calc.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
